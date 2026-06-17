@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from airport_management.exceptions import DuplicateError, StateError, ValidationError
+from aerox.exceptions import DuplicateError, StateError, ValidationError
 
 
 @dataclass

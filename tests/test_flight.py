@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from airport_management.exceptions import (
+from aerox.exceptions import (
     FlightCancelledError,
     FlightFullError,
     InvalidCapacityError,
@@ -14,7 +14,7 @@ from airport_management.exceptions import (
     NoSeatsToCancel,
     ValidationError,
 )
-from airport_management.models.flight import Flight, FlightStatus
+from aerox.models.flight import Flight, FlightStatus
 
 
 class TestFlightCreation:

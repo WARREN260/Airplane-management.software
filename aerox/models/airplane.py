@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
 
-from airport_management.exceptions import (
+from aerox.exceptions import (
     AirplaneUnavailableError,
     DuplicateError,
     InvalidCapacityError,

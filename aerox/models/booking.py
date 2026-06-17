@@ -7,7 +7,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 
-from airport_management.exceptions import BookingInactiveError, StateError, ValidationError
+from aerox.exceptions import BookingInactiveError, StateError, ValidationError
 
 
 class BookingStatus(Enum):

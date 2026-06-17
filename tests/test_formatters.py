@@ -6,8 +6,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from airport_management.models.flight import Flight
-from airport_management.utils.formatters import (
+from aerox.models.flight import Flight
+from aerox.utils.formatters import (
     format_duration,
     format_flight_summary,
     format_price,

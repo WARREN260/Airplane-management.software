@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from airport_management.exceptions import (
+from aerox.exceptions import (
     AirplaneUnavailableError,
     DuplicateError,
     InvalidCapacityError,
     InvalidTransitionError,
     ValidationError,
 )
-from airport_management.models.airplane import Airplane, AirplaneStatus
+from aerox.models.airplane import Airplane, AirplaneStatus
 
 
 class TestAirplaneCreation:

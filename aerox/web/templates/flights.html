@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Flights{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-calendar3 me-2"></i>Search Flights</h2>
+
+    <div class="card p-4 mb-4">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Origin</label>
+                <input type="text" class="form-control" name="origin" value="{{ origin }}" placeholder="e.g. JFK" maxlength="3">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Destination</label>
+                <input type="text" class="form-control" name="destination" value="{{ destination }}" placeholder="e.g. LAX" maxlength="3">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date</label>
+                <input type="date" class="form-control" name="date" value="{{ date }}">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-aerox w-100">
+                    <i class="bi bi-search me-1"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if flights %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Flight</th>
+                    <th>Route</th>
+                    <th>Departure</th>
+                    <th>Arrival</th>
+                    <th>Status</th>
+                    <th>Price From</th>
+                    <th>Seats</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for f in flights %}
+                <tr>
+                    <td><strong>{{ f.flight_number }}</strong></td>
+                    <td>{{ f.origin }} <i class="bi bi-arrow-right text-muted"></i> {{ f.destination }}</td>
+                    <td>{{ f.departure_time.strftime('%b %d, %H:%M') }}</td>
+                    <td>{{ f.arrival_time.strftime('%H:%M') }}</td>
+                    <td>
+                        <span class="badge badge-status bg-{{ 'success' if f.status == 'scheduled' else 'warning' if f.status == 'delayed' else 'danger' }}">
+                            {{ f.status|upper }}
+                        </span>
+                    </td>
+                    <td>${{ "%.2f"|format(f.base_price) }}</td>
+                    <td>
+                        {% if f.available_seats > 0 %}
+                        <span class="text-success">{{ f.available_seats }} left</span>
+                        {% else %}
+                        <span class="text-danger">Full</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('main.flight_detail', flight_id=f.id) }}" class="btn btn-sm btn-outline-light">
+                            Details
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-airplane display-1 text-muted"></i>
+        <p class="text-muted mt-3">No flights found matching your criteria.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

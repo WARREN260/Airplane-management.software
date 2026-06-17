@@ -1,11 +1,11 @@
-"""Main CLI application for the Airport Management System."""
+"""Main CLI application for AeroX Airport Management System."""
 
 from __future__ import annotations
 
 import uuid
 from datetime import datetime
 
-from airport_management.cli.ui_helpers import (
+from aerox.cli.ui_helpers import (
     clear_screen,
     confirm,
     print_divider,
@@ -23,14 +23,14 @@ from airport_management.cli.ui_helpers import (
     prompt_float,
     prompt_int,
 )
-from airport_management.exceptions import AirportManagementError
-from airport_management.models.airplane import Airplane, AirplaneStatus
-from airport_management.models.booking import SeatClass
-from airport_management.models.flight import Flight
-from airport_management.models.passenger import Passenger
-from airport_management.services.booking_service import BookingService
-from airport_management.services.flight_service import FlightService
-from airport_management.utils.formatters import format_duration, format_price
+from aerox.exceptions import AirportManagementError
+from aerox.models.airplane import Airplane, AirplaneStatus
+from aerox.models.booking import SeatClass
+from aerox.models.flight import Flight
+from aerox.models.passenger import Passenger
+from aerox.services.booking_service import BookingService
+from aerox.services.flight_service import FlightService
+from aerox.utils.formatters import format_duration, format_price
 
 
 class AirportApp:

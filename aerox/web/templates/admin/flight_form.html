@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Schedule Flight{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 700px;">
+    <h2 class="mb-4"><i class="bi bi-calendar-plus me-2"></i>Schedule Flight</h2>
+
+    <div class="card p-4">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Flight Number *</label>
+                    <input type="text" class="form-control" name="flight_number" placeholder="e.g. AA100" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Origin *</label>
+                    <input type="text" class="form-control" name="origin" placeholder="e.g. JFK" maxlength="3" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Destination *</label>
+                    <input type="text" class="form-control" name="destination" placeholder="e.g. LAX" maxlength="3" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Aircraft *</label>
+                <select name="airplane_id" class="form-select" required>
+                    <option value="">Select aircraft...</option>
+                    {% for a in airplanes %}
+                    <option value="{{ a.id }}">{{ a.registration }} — {{ a.manufacturer }} {{ a.model }} ({{ a.capacity }} seats)</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Departure *</label>
+                    <input type="datetime-local" class="form-control" name="departure_time" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Arrival *</label>
+                    <input type="datetime-local" class="form-control" name="arrival_time" required>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Base Price ($)</label>
+                <input type="number" class="form-control" name="base_price" value="100" min="1" step="0.01">
+            </div>
+            <button type="submit" class="btn btn-aerox w-100">
+                <i class="bi bi-check-circle me-1"></i>Schedule Flight
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

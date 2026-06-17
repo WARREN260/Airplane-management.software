@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from airport_management.models.flight import Flight
+    from aerox.models.flight import Flight
 
 
 def format_duration(td: timedelta) -> str:

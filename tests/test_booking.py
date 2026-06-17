@@ -6,8 +6,8 @@ from datetime import datetime
 
 import pytest
 
-from airport_management.exceptions import BookingInactiveError, StateError, ValidationError
-from airport_management.models.booking import Booking, BookingStatus, SeatClass
+from aerox.exceptions import BookingInactiveError, StateError, ValidationError
+from aerox.models.booking import Booking, BookingStatus, SeatClass
 
 
 class TestBookingCreation:

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Optional
 
-from airport_management.exceptions import (
+from aerox.exceptions import (
     BookingNotFoundError,
     DuplicateFlightError,
     DuplicatePassengerError,
@@ -14,9 +14,9 @@ from airport_management.exceptions import (
     FlightNotFoundError,
     PassengerNotFoundError,
 )
-from airport_management.models.booking import Booking, SeatClass
-from airport_management.models.flight import Flight, FlightStatus
-from airport_management.models.passenger import Passenger
+from aerox.models.booking import Booking, SeatClass
+from aerox.models.flight import Flight, FlightStatus
+from aerox.models.passenger import Passenger
 
 
 class BookingService:

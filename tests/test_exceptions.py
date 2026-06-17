@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from airport_management.exceptions import (
+from aerox.exceptions import (
     AirplaneNotFoundError,
     AirplaneUnavailableError,
     AirportManagementError,

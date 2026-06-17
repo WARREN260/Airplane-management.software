@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Flight {{ flight.flight_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.flights_list') }}">Flights</a></li>
+            <li class="breadcrumb-item active">{{ flight.flight_number }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="mb-0">
+                        <i class="bi bi-airplane me-2"></i>{{ flight.flight_number }}
+                    </h2>
+                    <span class="badge badge-status fs-6 bg-{{ 'success' if flight.status == 'scheduled' else 'warning' if flight.status == 'delayed' else 'danger' }}">
+                        {{ flight.status|upper }}
+                    </span>
+                </div>
+
+                <div class="row text-center mb-4">
+                    <div class="col">
+                        <h4>{{ flight.origin }}</h4>
+                        <p class="text-muted mb-0">{{ flight.departure_time.strftime('%b %d, %Y') }}</p>
+                        <p class="fs-3 fw-bold">{{ flight.departure_time.strftime('%H:%M') }}</p>
+                    </div>
+                    <div class="col-auto d-flex align-items-center">
+                        <div class="text-center">
+                            <i class="bi bi-arrow-right fs-2 text-primary"></i>
+                            <br>
+                            <small class="text-muted">
+                                {% set dur = (flight.arrival_time - flight.departure_time).total_seconds() // 60 %}
+                                {{ (dur // 60)|int }}h {{ (dur % 60)|int }}m
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <h4>{{ flight.destination }}</h4>
+                        <p class="text-muted mb-0">{{ flight.arrival_time.strftime('%b %d, %Y') }}</p>
+                        <p class="fs-3 fw-bold">{{ flight.arrival_time.strftime('%H:%M') }}</p>
+                    </div>
+                </div>
+
+                <hr>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <small class="text-muted">Aircraft</small>
+                        <p class="mb-0">{{ flight.airplane.manufacturer }} {{ flight.airplane.model }} ({{ flight.airplane.registration }})</p>
+                    </div>
+                    <div class="col-sm-3">
+                        <small class="text-muted">Gate</small>
+                        <p class="mb-0">{{ flight.gate or 'TBD' }}</p>
+                    </div>
+                    <div class="col-sm-3">
+                        <small class="text-muted">Delay</small>
+                        <p class="mb-0">{% if flight.delay_minutes %}{{ flight.delay_minutes }} min{% else %}None{% endif %}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card p-4">
+                <h5 class="mb-3">Pricing & Availability</h5>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between">
+                        <span>Available Seats</span>
+                        <strong>{{ flight.available_seats }}/{{ flight.capacity }}</strong>
+                    </div>
+                    <div class="progress mt-2" style="height: 8px;">
+                        {% set pct = ((flight.booked_seats / flight.capacity) * 100) if flight.capacity > 0 else 0 %}
+                        <div class="progress-bar bg-{{ 'success' if pct < 70 else 'warning' if pct < 90 else 'danger' }}"
+                             style="width: {{ pct }}%"></div>
+                    </div>
+                </div>
+                <hr>
+                <div class="mb-2 d-flex justify-content-between">
+                    <span>Economy</span><strong>${{ "%.2f"|format(flight.base_price) }}</strong>
+                </div>
+                <div class="mb-2 d-flex justify-content-between">
+                    <span>Business</span><strong>${{ "%.2f"|format(flight.base_price * 2.5) }}</strong>
+                </div>
+                <div class="mb-3 d-flex justify-content-between">
+                    <span>First Class</span><strong>${{ "%.2f"|format(flight.base_price * 5) }}</strong>
+                </div>
+
+                {% if flight.status != 'cancelled' and flight.available_seats > 0 %}
+                <a href="{{ url_for('main.book_flight', flight_id=flight.id) }}" class="btn btn-aerox w-100 btn-lg">
+                    <i class="bi bi-ticket-perforated me-2"></i>Book Now
+                </a>
+                {% elif flight.status == 'cancelled' %}
+                <button class="btn btn-secondary w-100" disabled>Flight Cancelled</button>
+                {% else %}
+                <button class="btn btn-secondary w-100" disabled>Fully Booked</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

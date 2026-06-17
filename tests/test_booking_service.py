@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from airport_management.exceptions import (
+from aerox.exceptions import (
     BookingNotFoundError,
     DuplicatePassengerError,
     FlightCancelledError,
@@ -14,10 +14,10 @@ from airport_management.exceptions import (
     FlightNotFoundError,
     PassengerNotFoundError,
 )
-from airport_management.models.booking import BookingStatus, SeatClass
-from airport_management.models.flight import Flight, FlightStatus
-from airport_management.models.passenger import Passenger
-from airport_management.services.booking_service import BookingService
+from aerox.models.booking import BookingStatus, SeatClass
+from aerox.models.flight import Flight, FlightStatus
+from aerox.models.passenger import Passenger
+from aerox.services.booking_service import BookingService
 
 
 @pytest.fixture

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from airport_management.utils.validators import (
+from aerox.utils.validators import (
     validate_airport_code,
     validate_email,
     validate_flight_number,

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Add Airplane{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 600px;">
+    <h2 class="mb-4"><i class="bi bi-plus-circle me-2"></i>Register Airplane</h2>
+
+    <div class="card p-4">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label">Registration Number *</label>
+                <input type="text" class="form-control" name="registration" placeholder="e.g. N12345" required>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Manufacturer *</label>
+                    <input type="text" class="form-control" name="manufacturer" placeholder="e.g. Boeing" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Model *</label>
+                    <input type="text" class="form-control" name="model" placeholder="e.g. 737-800" required>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label class="form-label">Capacity *</label>
+                    <input type="number" class="form-control" name="capacity" min="1" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Range (km) *</label>
+                    <input type="number" class="form-control" name="range_km" min="1" step="0.1" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Year Built</label>
+                    <input type="number" class="form-control" name="year" min="1950" max="2030">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-aerox w-100">
+                <i class="bi bi-check-circle me-1"></i>Register Airplane
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
