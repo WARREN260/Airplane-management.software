@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from airport_management.exceptions import DuplicateError, StateError, ValidationError
 from airport_management.models.airport import Airport, Gate, Runway
 
 
@@ -14,15 +15,15 @@ class TestRunway:
         assert runway.is_active is True
 
     def test_invalid_length(self) -> None:
-        with pytest.raises(ValueError, match="Runway length must be positive"):
+        with pytest.raises(ValidationError, match="Runway length must be positive"):
             Runway(name="09L", length_m=0)
 
     def test_negative_length(self) -> None:
-        with pytest.raises(ValueError, match="Runway length must be positive"):
+        with pytest.raises(ValidationError, match="Runway length must be positive"):
             Runway(name="09L", length_m=-100)
 
     def test_empty_name(self) -> None:
-        with pytest.raises(ValueError, match="Runway name cannot be empty"):
+        with pytest.raises(ValidationError, match="Runway name cannot be empty"):
             Runway(name="", length_m=3000.0)
 
 
@@ -38,7 +39,7 @@ class TestGate:
 
     def test_occupy_already_occupied(self, gate: Gate) -> None:
         gate.occupy()
-        with pytest.raises(RuntimeError, match="already occupied"):
+        with pytest.raises(StateError, match="already occupied"):
             gate.occupy()
 
     def test_release(self, gate: Gate) -> None:
@@ -47,7 +48,7 @@ class TestGate:
         assert gate.is_occupied is False
 
     def test_release_not_occupied(self, gate: Gate) -> None:
-        with pytest.raises(RuntimeError, match="not occupied"):
+        with pytest.raises(StateError, match="not occupied"):
             gate.release()
 
 
@@ -59,19 +60,19 @@ class TestAirportCreation:
         assert airport.country == "USA"
 
     def test_invalid_code_length(self) -> None:
-        with pytest.raises(ValueError, match="Airport code must be exactly 3 characters"):
+        with pytest.raises(ValidationError, match="Airport code must be exactly 3 characters"):
             Airport("JFKK", "JFK Airport", "NY", "USA", 40.0, -73.0)
 
     def test_invalid_code_short(self) -> None:
-        with pytest.raises(ValueError, match="Airport code must be exactly 3 characters"):
+        with pytest.raises(ValidationError, match="Airport code must be exactly 3 characters"):
             Airport("JF", "JFK Airport", "NY", "USA", 40.0, -73.0)
 
     def test_invalid_latitude(self) -> None:
-        with pytest.raises(ValueError, match="Latitude must be between"):
+        with pytest.raises(ValidationError, match="Latitude must be between"):
             Airport("JFK", "JFK Airport", "NY", "USA", 91.0, -73.0)
 
     def test_invalid_longitude(self) -> None:
-        with pytest.raises(ValueError, match="Longitude must be between"):
+        with pytest.raises(ValidationError, match="Longitude must be between"):
             Airport("JFK", "JFK Airport", "NY", "USA", 40.0, -181.0)
 
     def test_boundary_latitude(self) -> None:
@@ -91,7 +92,7 @@ class TestAirportRunways:
 
     def test_add_duplicate_runway(self, airport: Airport, runway: Runway) -> None:
         airport.add_runway(runway)
-        with pytest.raises(ValueError, match="already exists"):
+        with pytest.raises(DuplicateError, match="already exists"):
             airport.add_runway(runway)
 
     def test_active_runways(self, airport: Airport) -> None:
@@ -110,7 +111,7 @@ class TestAirportGates:
 
     def test_add_duplicate_gate(self, airport: Airport, gate: Gate) -> None:
         airport.add_gate(gate)
-        with pytest.raises(ValueError, match="already exists"):
+        with pytest.raises(DuplicateError, match="already exists"):
             airport.add_gate(gate)
 
     def test_available_gates(self, airport: Airport) -> None:

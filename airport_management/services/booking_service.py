@@ -5,6 +5,15 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Optional
 
+from airport_management.exceptions import (
+    BookingNotFoundError,
+    DuplicateFlightError,
+    DuplicatePassengerError,
+    FlightCancelledError,
+    FlightFullError,
+    FlightNotFoundError,
+    PassengerNotFoundError,
+)
 from airport_management.models.booking import Booking, SeatClass
 from airport_management.models.flight import Flight, FlightStatus
 from airport_management.models.passenger import Passenger
@@ -18,22 +27,22 @@ class BookingService:
 
     def register_passenger(self, passenger: Passenger) -> None:
         if passenger.passenger_id in self._passengers:
-            raise ValueError(f"Passenger {passenger.passenger_id} already registered")
+            raise DuplicatePassengerError(passenger.passenger_id)
         self._passengers[passenger.passenger_id] = passenger
 
     def register_flight(self, flight: Flight) -> None:
         if flight.flight_number in self._flights:
-            raise ValueError(f"Flight {flight.flight_number} already registered")
+            raise DuplicateFlightError(flight.flight_number)
         self._flights[flight.flight_number] = flight
 
     def get_passenger(self, passenger_id: str) -> Passenger:
         if passenger_id not in self._passengers:
-            raise KeyError(f"Passenger {passenger_id} not found")
+            raise PassengerNotFoundError(passenger_id)
         return self._passengers[passenger_id]
 
     def get_flight(self, flight_number: str) -> Flight:
         if flight_number not in self._flights:
-            raise KeyError(f"Flight {flight_number} not found")
+            raise FlightNotFoundError(flight_number)
         return self._flights[flight_number]
 
     def create_booking(
@@ -48,9 +57,9 @@ class BookingService:
         flight = self.get_flight(flight_number)
 
         if flight.status == FlightStatus.CANCELLED:
-            raise RuntimeError("Cannot book a cancelled flight")
+            raise FlightCancelledError(flight_number)
         if flight.is_full:
-            raise RuntimeError("Flight is fully booked")
+            raise FlightFullError(flight_number)
 
         booking = Booking(
             booking_id=booking_id,
@@ -75,7 +84,7 @@ class BookingService:
 
     def get_booking(self, booking_id: str) -> Booking:
         if booking_id not in self._bookings:
-            raise KeyError(f"Booking {booking_id} not found")
+            raise BookingNotFoundError(booking_id)
         return self._bookings[booking_id]
 
     def check_in(self, booking_id: str, seat_number: str) -> None:

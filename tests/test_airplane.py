@@ -4,6 +4,13 @@ from __future__ import annotations
 
 import pytest
 
+from airport_management.exceptions import (
+    AirplaneUnavailableError,
+    DuplicateError,
+    InvalidCapacityError,
+    InvalidTransitionError,
+    ValidationError,
+)
 from airport_management.models.airplane import Airplane, AirplaneStatus
 
 
@@ -20,19 +27,19 @@ class TestAirplaneCreation:
         assert airplane.maintenance_hours == 0.0
 
     def test_invalid_capacity(self) -> None:
-        with pytest.raises(ValueError, match="Capacity must be positive"):
+        with pytest.raises(InvalidCapacityError, match="Capacity must be positive"):
             Airplane("N1", "737", "Boeing", capacity=0, range_km=1000.0)
 
     def test_negative_capacity(self) -> None:
-        with pytest.raises(ValueError, match="Capacity must be positive"):
+        with pytest.raises(InvalidCapacityError, match="Capacity must be positive"):
             Airplane("N1", "737", "Boeing", capacity=-5, range_km=1000.0)
 
     def test_invalid_range(self) -> None:
-        with pytest.raises(ValueError, match="Range must be positive"):
+        with pytest.raises(ValidationError, match="Range must be positive"):
             Airplane("N1", "737", "Boeing", capacity=100, range_km=0)
 
     def test_empty_registration(self) -> None:
-        with pytest.raises(ValueError, match="Registration cannot be empty"):
+        with pytest.raises(ValidationError, match="Registration cannot be empty"):
             Airplane("", "737", "Boeing", capacity=100, range_km=1000.0)
 
 
@@ -57,7 +64,7 @@ class TestAirplaneHours:
         assert airplane.flight_hours == 150.0
 
     def test_negative_flight_hours(self, airplane: Airplane) -> None:
-        with pytest.raises(ValueError, match="Flight hours cannot be negative"):
+        with pytest.raises(ValidationError, match="Flight hours cannot be negative"):
             airplane.add_flight_hours(-10.0)
 
     def test_add_maintenance_hours(self, airplane: Airplane) -> None:
@@ -65,7 +72,7 @@ class TestAirplaneHours:
         assert airplane.maintenance_hours == 20.0
 
     def test_negative_maintenance_hours(self, airplane: Airplane) -> None:
-        with pytest.raises(ValueError, match="Maintenance hours cannot be negative"):
+        with pytest.raises(ValidationError, match="Maintenance hours cannot be negative"):
             airplane.add_maintenance_hours(-5.0)
 
 
@@ -76,7 +83,7 @@ class TestAirplaneStatus:
 
     def test_retired_cannot_change(self, airplane: Airplane) -> None:
         airplane.set_status(AirplaneStatus.RETIRED)
-        with pytest.raises(ValueError, match="Cannot change status of a retired airplane"):
+        with pytest.raises(InvalidTransitionError, match="Cannot transition"):
             airplane.set_status(AirplaneStatus.ACTIVE)
 
     def test_retired_stays_retired(self, airplane: Airplane) -> None:
@@ -115,12 +122,12 @@ class TestAirplaneFlights:
 
     def test_assign_duplicate_flight(self, airplane: Airplane) -> None:
         airplane.assign_flight("AA100")
-        with pytest.raises(ValueError, match="already assigned"):
+        with pytest.raises(DuplicateError, match="already exists"):
             airplane.assign_flight("AA100")
 
     def test_assign_not_available(self, airplane: Airplane) -> None:
         airplane.set_status(AirplaneStatus.MAINTENANCE)
-        with pytest.raises(RuntimeError, match="not available"):
+        with pytest.raises(AirplaneUnavailableError, match="not available"):
             airplane.assign_flight("AA100")
 
     def test_remove_flight(self, airplane: Airplane) -> None:
@@ -129,7 +136,7 @@ class TestAirplaneFlights:
         assert "AA100" not in airplane.assigned_flights
 
     def test_remove_nonexistent_flight(self, airplane: Airplane) -> None:
-        with pytest.raises(ValueError, match="not assigned"):
+        with pytest.raises(ValidationError, match="not assigned"):
             airplane.remove_flight("NOPE")
 
     def test_assigned_flights_returns_copy(self, airplane: Airplane) -> None:

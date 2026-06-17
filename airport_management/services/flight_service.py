@@ -5,6 +5,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Optional
 
+from airport_management.exceptions import (
+    AirplaneNotFoundError,
+    AirplaneUnavailableError,
+    DuplicateAirplaneError,
+    DuplicateFlightError,
+    FlightNotFoundError,
+)
 from airport_management.models.airplane import Airplane, AirplaneStatus
 from airport_management.models.flight import Flight, FlightStatus
 
@@ -16,21 +23,22 @@ class FlightService:
 
     def register_airplane(self, airplane: Airplane) -> None:
         if airplane.registration in self._airplanes:
-            raise ValueError(f"Airplane {airplane.registration} already registered")
+            raise DuplicateAirplaneError(airplane.registration)
         self._airplanes[airplane.registration] = airplane
 
     def get_airplane(self, registration: str) -> Airplane:
         if registration not in self._airplanes:
-            raise KeyError(f"Airplane {registration} not found")
+            raise AirplaneNotFoundError(registration)
         return self._airplanes[registration]
 
     def schedule_flight(self, flight: Flight) -> None:
         if flight.flight_number in self._flights:
-            raise ValueError(f"Flight {flight.flight_number} already exists")
+            raise DuplicateFlightError(flight.flight_number)
         airplane = self.get_airplane(flight.airplane_registration)
         if not airplane.is_available:
-            raise RuntimeError(
-                f"Airplane {airplane.registration} is not available for scheduling"
+            raise AirplaneUnavailableError(
+                airplane.registration,
+                reason=f"status is {airplane.status.value}",
             )
         airplane.assign_flight(flight.flight_number)
         self._flights[flight.flight_number] = flight
@@ -44,7 +52,7 @@ class FlightService:
 
     def get_flight(self, flight_number: str) -> Flight:
         if flight_number not in self._flights:
-            raise KeyError(f"Flight {flight_number} not found")
+            raise FlightNotFoundError(flight_number)
         return self._flights[flight_number]
 
     def get_flights_by_status(self, status: FlightStatus) -> list[Flight]:

@@ -6,6 +6,13 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from airport_management.exceptions import (
+    AirplaneNotFoundError,
+    AirplaneUnavailableError,
+    DuplicateAirplaneError,
+    DuplicateFlightError,
+    FlightNotFoundError,
+)
 from airport_management.models.airplane import Airplane, AirplaneStatus
 from airport_management.models.flight import Flight, FlightStatus
 from airport_management.services.flight_service import FlightService
@@ -49,7 +56,7 @@ class TestRegisterAirplane:
     def test_register_duplicate(
         self, registered_service: FlightService, airplane: Airplane
     ) -> None:
-        with pytest.raises(ValueError, match="already registered"):
+        with pytest.raises(DuplicateAirplaneError, match="already exists"):
             registered_service.register_airplane(airplane)
 
     def test_get_airplane(
@@ -59,7 +66,7 @@ class TestRegisterAirplane:
         assert result.registration == airplane.registration
 
     def test_get_airplane_not_found(self, service: FlightService) -> None:
-        with pytest.raises(KeyError, match="not found"):
+        with pytest.raises(AirplaneNotFoundError, match="not found"):
             service.get_airplane("NOPE")
 
 
@@ -71,7 +78,7 @@ class TestScheduleFlight:
 
     def test_schedule_duplicate(self, registered_service: FlightService) -> None:
         registered_service.schedule_flight(_make_flight())
-        with pytest.raises(ValueError, match="already exists"):
+        with pytest.raises(DuplicateFlightError, match="already exists"):
             registered_service.schedule_flight(_make_flight())
 
     def test_schedule_unavailable_airplane(
@@ -79,11 +86,11 @@ class TestScheduleFlight:
     ) -> None:
         airplane = registered_service.get_airplane("N12345")
         airplane.set_status(AirplaneStatus.MAINTENANCE)
-        with pytest.raises(RuntimeError, match="not available"):
+        with pytest.raises(AirplaneUnavailableError, match="not available"):
             registered_service.schedule_flight(_make_flight())
 
     def test_schedule_unknown_airplane(self, service: FlightService) -> None:
-        with pytest.raises(KeyError, match="not found"):
+        with pytest.raises(AirplaneNotFoundError, match="not found"):
             service.schedule_flight(_make_flight())
 
 
@@ -95,7 +102,7 @@ class TestGetFlight:
         assert result.flight_number == "AA100"
 
     def test_get_flight_not_found(self, service: FlightService) -> None:
-        with pytest.raises(KeyError, match="not found"):
+        with pytest.raises(FlightNotFoundError, match="not found"):
             service.get_flight("NOPE")
 
 

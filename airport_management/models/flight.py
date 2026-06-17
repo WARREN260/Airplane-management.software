@@ -7,6 +7,15 @@ from datetime import datetime, timedelta
 from enum import Enum
 from typing import Optional
 
+from airport_management.exceptions import (
+    FlightCancelledError,
+    FlightFullError,
+    InvalidCapacityError,
+    InvalidTransitionError,
+    NoSeatsToCancel,
+    ValidationError,
+)
+
 
 class FlightStatus(Enum):
     SCHEDULED = "scheduled"
@@ -45,13 +54,17 @@ class Flight:
 
     def __post_init__(self) -> None:
         if not self.flight_number:
-            raise ValueError("Flight number cannot be empty")
+            raise ValidationError("Flight number cannot be empty", field="flight_number")
         if self.origin == self.destination:
-            raise ValueError("Origin and destination must differ")
+            raise ValidationError(
+                "Origin and destination must differ", field="destination"
+            )
         if self.arrival_time <= self.departure_time:
-            raise ValueError("Arrival must be after departure")
+            raise ValidationError(
+                "Arrival must be after departure", field="arrival_time"
+            )
         if self.capacity <= 0:
-            raise ValueError("Capacity must be positive")
+            raise InvalidCapacityError(self.capacity)
 
     @property
     def available_seats(self) -> int:
@@ -71,27 +84,31 @@ class Flight:
 
     def book_seat(self) -> None:
         if self.is_full:
-            raise RuntimeError("No available seats")
+            raise FlightFullError(self.flight_number)
         if self.status == FlightStatus.CANCELLED:
-            raise RuntimeError("Cannot book a cancelled flight")
+            raise FlightCancelledError(self.flight_number)
         self.booked_seats += 1
 
     def cancel_seat(self) -> None:
         if self.booked_seats <= 0:
-            raise RuntimeError("No bookings to cancel")
+            raise NoSeatsToCancel(self.flight_number)
         self.booked_seats -= 1
 
     def transition_to(self, new_status: FlightStatus) -> None:
         allowed = VALID_TRANSITIONS.get(self.status, set())
         if new_status not in allowed:
-            raise ValueError(
-                f"Cannot transition from {self.status.value} to {new_status.value}"
+            raise InvalidTransitionError(
+                f"Flight {self.flight_number}",
+                self.status.value,
+                new_status.value,
             )
         self.status = new_status
 
     def add_delay(self, minutes: int) -> None:
         if minutes < 0:
-            raise ValueError("Delay minutes cannot be negative")
+            raise ValidationError(
+                "Delay minutes cannot be negative", field="delay_minutes"
+            )
         self.delay_minutes += minutes
         if self.status == FlightStatus.SCHEDULED:
             self.status = FlightStatus.DELAYED
