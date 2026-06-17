@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-shield-lock me-2"></i>Admin Panel</h2>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card p-3 stat-card text-center">
+                <i class="bi bi-airplane display-6 text-primary"></i>
+                <p class="stat-value mb-0">{{ stats.airplanes }}</p>
+                <small class="text-muted">Airplanes</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 stat-card text-center">
+                <i class="bi bi-calendar3 display-6 text-info"></i>
+                <p class="stat-value mb-0">{{ stats.flights }}</p>
+                <small class="text-muted">Total Flights</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 stat-card text-center">
+                <i class="bi bi-ticket-perforated display-6 text-success"></i>
+                <p class="stat-value mb-0">{{ stats.bookings }}</p>
+                <small class="text-muted">Bookings</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card p-3 stat-card text-center">
+                <i class="bi bi-cash-stack display-6 text-warning"></i>
+                <p class="stat-value mb-0">${{ "%.0f"|format(stats.revenue) }}</p>
+                <small class="text-muted">Revenue</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5><i class="bi bi-plus-circle me-2"></i>Quick Actions</h5>
+                <div class="d-flex gap-2 flex-wrap mt-2">
+                    <a href="{{ url_for('main.admin_add_airplane') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-airplane me-1"></i>Add Airplane
+                    </a>
+                    <a href="{{ url_for('main.admin_add_flight') }}" class="btn btn-outline-info">
+                        <i class="bi bi-calendar-plus me-1"></i>Schedule Flight
+                    </a>
+                    <a href="{{ url_for('main.admin_airplanes') }}" class="btn btn-outline-light">
+                        <i class="bi bi-list me-1"></i>All Airplanes
+                    </a>
+                    <a href="{{ url_for('main.admin_flights') }}" class="btn btn-outline-light">
+                        <i class="bi bi-list me-1"></i>All Flights
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-3">
+                <h5><i class="bi bi-bar-chart me-2"></i>System Info</h5>
+                <div class="mt-2">
+                    <div class="d-flex justify-content-between"><span>Active Flights</span><strong>{{ stats.active_flights }}</strong></div>
+                    <div class="d-flex justify-content-between"><span>Registered Users</span><strong>{{ stats.users }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mb-3"><i class="bi bi-clock-history me-2"></i>Recent Activity</h4>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Entity</th><th>Details</th></tr></thead>
+                <tbody>
+                {% for log in activity %}
+                <tr>
+                    <td><small>{{ log.timestamp.strftime('%b %d %H:%M') }}</small></td>
+                    <td>{{ log.user.name if log.user else 'System' }}</td>
+                    <td><span class="badge bg-secondary">{{ log.action }}</span></td>
+                    <td>{{ log.entity_type }}/{{ log.entity_id or '—' }}</td>
+                    <td><small class="text-muted">{{ log.details or '' }}</small></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('main.admin_activity') }}" class="btn btn-sm btn-outline-light">View All Activity</a>
+    </div>
+</div>
+{% endblock %}

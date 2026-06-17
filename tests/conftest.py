@@ -6,11 +6,11 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from airport_management.models.airplane import Airplane
-from airport_management.models.airport import Airport, Gate, Runway
-from airport_management.models.booking import Booking, SeatClass
-from airport_management.models.flight import Flight
-from airport_management.models.passenger import Passenger
+from aerox.models.airplane import Airplane
+from aerox.models.airport import Airport, Gate, Runway
+from aerox.models.booking import Booking, SeatClass
+from aerox.models.flight import Flight
+from aerox.models.passenger import Passenger
 
 
 @pytest.fixture

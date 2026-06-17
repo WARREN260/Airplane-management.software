@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Manage Airplanes{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-airplane me-2"></i>Airplanes</h2>
+        <a href="{{ url_for('main.admin_add_airplane') }}" class="btn btn-aerox">
+            <i class="bi bi-plus-circle me-1"></i>Add Airplane
+        </a>
+    </div>
+
+    {% if airplanes %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>Registration</th><th>Aircraft</th><th>Capacity</th><th>Range</th><th>Status</th><th>Flight Hours</th></tr>
+            </thead>
+            <tbody>
+            {% for a in airplanes %}
+            <tr>
+                <td><strong>{{ a.registration }}</strong></td>
+                <td>{{ a.manufacturer }} {{ a.model }}</td>
+                <td>{{ a.capacity }}</td>
+                <td>{{ "%.0f"|format(a.range_km) }} km</td>
+                <td>
+                    <span class="badge bg-{{ 'success' if a.status == 'active' else 'warning' if a.status == 'maintenance' else 'danger' }}">
+                        {{ a.status|upper }}
+                    </span>
+                </td>
+                <td>{{ "%.1f"|format(a.flight_hours) }}h</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <p class="text-muted">No airplanes registered.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

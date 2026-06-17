@@ -5,15 +5,15 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Optional
 
-from airport_management.exceptions import (
+from aerox.exceptions import (
     AirplaneNotFoundError,
     AirplaneUnavailableError,
     DuplicateAirplaneError,
     DuplicateFlightError,
     FlightNotFoundError,
 )
-from airport_management.models.airplane import Airplane, AirplaneStatus
-from airport_management.models.flight import Flight, FlightStatus
+from aerox.models.airplane import Airplane, AirplaneStatus
+from aerox.models.flight import Flight, FlightStatus
 
 
 class FlightService:

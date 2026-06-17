@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from airport_management.cli.app import AirportApp
+from aerox.cli.app import AirportApp
 
 
 @pytest.fixture
@@ -707,69 +707,69 @@ class TestReports:
 
 class TestUIHelpers:
     def test_prompt_int_invalid(self, capsys: pytest.CaptureFixture[str]) -> None:
-        from airport_management.cli.ui_helpers import prompt_int
+        from aerox.cli.ui_helpers import prompt_int
 
         with patch("builtins.input", return_value="abc"):
             result = prompt_int("Test")
         assert result is None
 
     def test_prompt_int_valid(self) -> None:
-        from airport_management.cli.ui_helpers import prompt_int
+        from aerox.cli.ui_helpers import prompt_int
 
         with patch("builtins.input", return_value="42"):
             result = prompt_int("Test")
         assert result == 42
 
     def test_prompt_int_default(self) -> None:
-        from airport_management.cli.ui_helpers import prompt_int
+        from aerox.cli.ui_helpers import prompt_int
 
         with patch("builtins.input", return_value=""):
             result = prompt_int("Test", default=10)
         assert result == 10
 
     def test_prompt_float_invalid(self, capsys: pytest.CaptureFixture[str]) -> None:
-        from airport_management.cli.ui_helpers import prompt_float
+        from aerox.cli.ui_helpers import prompt_float
 
         with patch("builtins.input", return_value="abc"):
             result = prompt_float("Test")
         assert result is None
 
     def test_prompt_float_valid(self) -> None:
-        from airport_management.cli.ui_helpers import prompt_float
+        from aerox.cli.ui_helpers import prompt_float
 
         with patch("builtins.input", return_value="3.14"):
             result = prompt_float("Test")
         assert result == 3.14
 
     def test_prompt_choice_invalid(self, capsys: pytest.CaptureFixture[str]) -> None:
-        from airport_management.cli.ui_helpers import prompt_choice
+        from aerox.cli.ui_helpers import prompt_choice
 
         with patch("builtins.input", return_value="invalid"):
             result = prompt_choice("Pick", ["a", "b"])
         assert result is None
 
     def test_prompt_choice_valid(self) -> None:
-        from airport_management.cli.ui_helpers import prompt_choice
+        from aerox.cli.ui_helpers import prompt_choice
 
         with patch("builtins.input", return_value="a"):
             result = prompt_choice("Pick", ["a", "b"])
         assert result == "a"
 
     def test_prompt_eof(self) -> None:
-        from airport_management.cli.ui_helpers import prompt
+        from aerox.cli.ui_helpers import prompt
 
         with patch("builtins.input", side_effect=EOFError):
             result = prompt("Test", "default")
         assert result == "default"
 
     def test_print_table_empty(self, capsys: pytest.CaptureFixture[str]) -> None:
-        from airport_management.cli.ui_helpers import print_table
+        from aerox.cli.ui_helpers import print_table
 
         print_table(["A", "B"], [])
         assert "No data" in capsys.readouterr().out
 
     def test_print_table_with_data(self, capsys: pytest.CaptureFixture[str]) -> None:
-        from airport_management.cli.ui_helpers import print_table
+        from aerox.cli.ui_helpers import print_table
 
         print_table(["Name", "Age"], [["Alice", "30"], ["Bob", "25"]])
         out = capsys.readouterr().out
@@ -777,13 +777,13 @@ class TestUIHelpers:
         assert "Bob" in out
 
     def test_confirm_yes(self) -> None:
-        from airport_management.cli.ui_helpers import confirm
+        from aerox.cli.ui_helpers import confirm
 
         with patch("builtins.input", return_value="y"):
             assert confirm("Sure?") is True
 
     def test_confirm_no(self) -> None:
-        from airport_management.cli.ui_helpers import confirm
+        from aerox.cli.ui_helpers import confirm
 
         with patch("builtins.input", return_value="n"):
             assert confirm("Sure?") is False
@@ -791,7 +791,7 @@ class TestUIHelpers:
 
 class TestMainEntry:
     def test_main_keyboard_interrupt(self, capsys: pytest.CaptureFixture[str]) -> None:
-        from airport_management.cli.app import main
+        from aerox.cli.app import main
 
         with patch.object(AirportApp, "run", side_effect=KeyboardInterrupt):
             main()

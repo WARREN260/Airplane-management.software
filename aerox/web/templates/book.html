@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Book Flight {{ flight.flight_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 600px;">
+    <h2 class="mb-4"><i class="bi bi-ticket-perforated me-2"></i>Book Flight</h2>
+
+    <div class="card p-4 mb-4">
+        <div class="text-center mb-3">
+            <h4>{{ flight.flight_number }}</h4>
+            <p class="text-muted">{{ flight.origin }} <i class="bi bi-arrow-right"></i> {{ flight.destination }}</p>
+            <p>{{ flight.departure_time.strftime('%b %d, %Y at %H:%M') }}</p>
+        </div>
+        <hr>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="mb-3">
+                <label class="form-label">Passenger</label>
+                <input type="text" class="form-control" value="{{ current_user.name }} ({{ current_user.email }})" disabled>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Seat Class</label>
+                <select name="seat_class" class="form-select" id="seatClass">
+                    <option value="economy">Economy - ${{ "%.2f"|format(flight.base_price) }}</option>
+                    <option value="business">Business - ${{ "%.2f"|format(flight.base_price * 2.5) }}</option>
+                    <option value="first">First Class - ${{ "%.2f"|format(flight.base_price * 5) }}</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label class="form-label">Total Price</label>
+                <div class="fs-3 fw-bold text-success" id="totalPrice">${{ "%.2f"|format(flight.base_price) }}</div>
+            </div>
+            <button type="submit" class="btn btn-aerox w-100 btn-lg">
+                <i class="bi bi-check-circle me-2"></i>Confirm Booking
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const basePrice = {{ flight.base_price }};
+    const multipliers = { economy: 1.0, business: 2.5, first: 5.0 };
+    document.getElementById('seatClass').addEventListener('change', function() {
+        const total = (basePrice * multipliers[this.value]).toFixed(2);
+        document.getElementById('totalPrice').textContent = '$' + total;
+    });
+</script>
+{% endblock %}

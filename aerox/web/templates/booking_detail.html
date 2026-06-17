@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Booking {{ booking.booking_ref }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 700px;">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.my_bookings') }}">My Bookings</a></li>
+            <li class="breadcrumb-item active">{{ booking.booking_ref }}</li>
+        </ol>
+    </nav>
+
+    <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="mb-0"><i class="bi bi-ticket-perforated me-2"></i>{{ booking.booking_ref }}</h3>
+            <span class="badge fs-6 bg-{{ 'success' if booking.status == 'confirmed' else 'info' if booking.status == 'checked_in' else 'danger' }}">
+                {{ booking.status|replace('_', ' ')|upper }}
+            </span>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+                <small class="text-muted">Flight</small>
+                <p class="fw-bold mb-0">{{ booking.flight.flight_number }}</p>
+            </div>
+            <div class="col-sm-6">
+                <small class="text-muted">Route</small>
+                <p class="fw-bold mb-0">{{ booking.flight.origin }} <i class="bi bi-arrow-right"></i> {{ booking.flight.destination }}</p>
+            </div>
+            <div class="col-sm-6">
+                <small class="text-muted">Departure</small>
+                <p class="mb-0">{{ booking.flight.departure_time.strftime('%b %d, %Y at %H:%M') }}</p>
+            </div>
+            <div class="col-sm-6">
+                <small class="text-muted">Arrival</small>
+                <p class="mb-0">{{ booking.flight.arrival_time.strftime('%b %d, %Y at %H:%M') }}</p>
+            </div>
+            <div class="col-sm-4">
+                <small class="text-muted">Class</small>
+                <p class="mb-0 text-capitalize">{{ booking.seat_class }}</p>
+            </div>
+            <div class="col-sm-4">
+                <small class="text-muted">Seat</small>
+                <p class="mb-0">{{ booking.seat_number or 'Not assigned' }}</p>
+            </div>
+            <div class="col-sm-4">
+                <small class="text-muted">Total Price</small>
+                <p class="mb-0 fw-bold text-success">${{ "%.2f"|format(booking.total_price) }}</p>
+            </div>
+        </div>
+
+        <hr>
+        <div class="d-flex gap-2 flex-wrap">
+            {% if booking.status == 'confirmed' %}
+            <form method="post" action="{{ url_for('main.check_in', booking_id=booking.id) }}" class="d-flex gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="seat_number" class="form-control form-control-sm" placeholder="Seat (e.g. 12A)" required style="width: 120px;">
+                <button type="submit" class="btn btn-success btn-sm">
+                    <i class="bi bi-check2-square me-1"></i>Check In
+                </button>
+            </form>
+            <form method="post" action="{{ url_for('main.cancel_booking', booking_id=booking.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm"
+                        onclick="return confirm('Cancel this booking?')">
+                    <i class="bi bi-x-circle me-1"></i>Cancel Booking
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -6,16 +6,16 @@ from datetime import datetime, timedelta
 
 import pytest
 
-from airport_management.exceptions import (
+from aerox.exceptions import (
     AirplaneNotFoundError,
     AirplaneUnavailableError,
     DuplicateAirplaneError,
     DuplicateFlightError,
     FlightNotFoundError,
 )
-from airport_management.models.airplane import Airplane, AirplaneStatus
-from airport_management.models.flight import Flight, FlightStatus
-from airport_management.services.flight_service import FlightService
+from aerox.models.airplane import Airplane, AirplaneStatus
+from aerox.models.flight import Flight, FlightStatus
+from aerox.services.flight_service import FlightService
 
 
 @pytest.fixture

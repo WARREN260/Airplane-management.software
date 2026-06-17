@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4"><i class="bi bi-ticket-perforated me-2"></i>My Bookings</h2>
+
+    {% if bookings %}
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Flight</th>
+                    <th>Route</th>
+                    <th>Date</th>
+                    <th>Class</th>
+                    <th>Seat</th>
+                    <th>Price</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td><code>{{ b.booking_ref }}</code></td>
+                <td><strong>{{ b.flight.flight_number }}</strong></td>
+                <td>{{ b.flight.origin }} → {{ b.flight.destination }}</td>
+                <td>{{ b.flight.departure_time.strftime('%b %d, %H:%M') }}</td>
+                <td class="text-capitalize">{{ b.seat_class }}</td>
+                <td>{{ b.seat_number or '—' }}</td>
+                <td>${{ "%.2f"|format(b.total_price) }}</td>
+                <td>
+                    <span class="badge bg-{{ 'success' if b.status == 'confirmed' else 'info' if b.status == 'checked_in' else 'danger' }}">
+                        {{ b.status|replace('_', ' ')|upper }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('main.booking_detail', booking_id=b.id) }}" class="btn btn-sm btn-outline-light">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-ticket-perforated display-1 text-muted"></i>
+        <p class="text-muted mt-3">You have no bookings yet.</p>
+        <a href="{{ url_for('main.flights_list') }}" class="btn btn-aerox">Search Flights</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

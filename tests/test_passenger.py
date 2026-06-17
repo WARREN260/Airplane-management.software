@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from airport_management.exceptions import DuplicateError, InvalidEmailError, ValidationError
-from airport_management.models.passenger import Passenger
+from aerox.exceptions import DuplicateError, InvalidEmailError, ValidationError
+from aerox.models.passenger import Passenger
 
 
 class TestPassengerCreation:

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from airport_management.exceptions import DuplicateError, StateError, ValidationError
-from airport_management.models.airport import Airport, Gate, Runway
+from aerox.exceptions import DuplicateError, StateError, ValidationError
+from aerox.models.airport import Airport, Gate, Runway
 
 
 class TestRunway:

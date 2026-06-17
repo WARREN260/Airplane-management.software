@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from enum import Enum
 from typing import Optional
 
-from airport_management.exceptions import (
+from aerox.exceptions import (
     FlightCancelledError,
     FlightFullError,
     InvalidCapacityError,

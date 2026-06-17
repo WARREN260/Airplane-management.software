@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Optional
 
-from airport_management.exceptions import DuplicateError, InvalidEmailError, ValidationError
+from aerox.exceptions import DuplicateError, InvalidEmailError, ValidationError
 
 
 @dataclass
