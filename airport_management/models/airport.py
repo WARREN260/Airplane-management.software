@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from airport_management.exceptions import DuplicateError, StateError, ValidationError
+
 
 @dataclass
 class Runway:
@@ -13,9 +15,9 @@ class Runway:
 
     def __post_init__(self) -> None:
         if self.length_m <= 0:
-            raise ValueError("Runway length must be positive")
+            raise ValidationError("Runway length must be positive", field="length_m")
         if not self.name:
-            raise ValueError("Runway name cannot be empty")
+            raise ValidationError("Runway name cannot be empty", field="name")
 
 
 @dataclass
@@ -26,12 +28,12 @@ class Gate:
 
     def occupy(self) -> None:
         if self.is_occupied:
-            raise RuntimeError(f"Gate {self.number} is already occupied")
+            raise StateError(f"Gate {self.number} is already occupied")
         self.is_occupied = True
 
     def release(self) -> None:
         if not self.is_occupied:
-            raise RuntimeError(f"Gate {self.number} is not occupied")
+            raise StateError(f"Gate {self.number} is not occupied")
         self.is_occupied = False
 
 
@@ -48,11 +50,17 @@ class Airport:
 
     def __post_init__(self) -> None:
         if len(self.code) != 3:
-            raise ValueError("Airport code must be exactly 3 characters")
+            raise ValidationError(
+                "Airport code must be exactly 3 characters", field="code"
+            )
         if not (-90 <= self.latitude <= 90):
-            raise ValueError("Latitude must be between -90 and 90")
+            raise ValidationError(
+                "Latitude must be between -90 and 90", field="latitude"
+            )
         if not (-180 <= self.longitude <= 180):
-            raise ValueError("Longitude must be between -180 and 180")
+            raise ValidationError(
+                "Longitude must be between -180 and 180", field="longitude"
+            )
 
     @property
     def active_runways(self) -> list[Runway]:
@@ -64,12 +72,12 @@ class Airport:
 
     def add_runway(self, runway: Runway) -> None:
         if any(r.name == runway.name for r in self.runways):
-            raise ValueError(f"Runway {runway.name} already exists")
+            raise DuplicateError("Runway", runway.name)
         self.runways.append(runway)
 
     def add_gate(self, gate: Gate) -> None:
         if any(g.number == gate.number and g.terminal == gate.terminal for g in self.gates):
-            raise ValueError(f"Gate {gate.number} in terminal {gate.terminal} already exists")
+            raise DuplicateError("Gate", f"{gate.number} in terminal {gate.terminal}")
         self.gates.append(gate)
 
     def find_available_gate(self, terminal: str | None = None) -> Gate | None:

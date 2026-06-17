@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from airport_management.exceptions import DuplicateError, InvalidEmailError, ValidationError
 from airport_management.models.passenger import Passenger
 
 
@@ -16,23 +17,23 @@ class TestPassengerCreation:
         assert passenger.passport_number == "AB123456"
 
     def test_empty_id(self) -> None:
-        with pytest.raises(ValueError, match="Passenger ID cannot be empty"):
+        with pytest.raises(ValidationError, match="Passenger ID cannot be empty"):
             Passenger("", "John", "Doe", "j@d.com")
 
     def test_empty_first_name(self) -> None:
-        with pytest.raises(ValueError, match="First and last name are required"):
+        with pytest.raises(ValidationError, match="First and last name are required"):
             Passenger("P1", "", "Doe", "j@d.com")
 
     def test_empty_last_name(self) -> None:
-        with pytest.raises(ValueError, match="First and last name are required"):
+        with pytest.raises(ValidationError, match="First and last name are required"):
             Passenger("P1", "John", "", "j@d.com")
 
     def test_invalid_email_no_at(self) -> None:
-        with pytest.raises(ValueError, match="Invalid email"):
+        with pytest.raises(InvalidEmailError, match="Invalid email"):
             Passenger("P1", "John", "Doe", "invalid-email")
 
     def test_invalid_email_no_dot(self) -> None:
-        with pytest.raises(ValueError, match="Invalid email"):
+        with pytest.raises(InvalidEmailError, match="Invalid email"):
             Passenger("P1", "John", "Doe", "invalid@email")
 
 
@@ -59,7 +60,7 @@ class TestPassengerBookings:
 
     def test_add_duplicate_booking(self, passenger: Passenger) -> None:
         passenger.add_booking("B001")
-        with pytest.raises(ValueError, match="already exists"):
+        with pytest.raises(DuplicateError, match="already exists"):
             passenger.add_booking("B001")
 
     def test_remove_booking(self, passenger: Passenger) -> None:
@@ -68,7 +69,7 @@ class TestPassengerBookings:
         assert "B001" not in passenger.bookings
 
     def test_remove_nonexistent_booking(self, passenger: Passenger) -> None:
-        with pytest.raises(ValueError, match="not found"):
+        with pytest.raises(ValidationError, match="not found"):
             passenger.remove_booking("NOPE")
 
     def test_bookings_returns_copy(self, passenger: Passenger) -> None:

@@ -6,6 +6,14 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from airport_management.exceptions import (
+    FlightCancelledError,
+    FlightFullError,
+    InvalidCapacityError,
+    InvalidTransitionError,
+    NoSeatsToCancel,
+    ValidationError,
+)
 from airport_management.models.flight import Flight, FlightStatus
 
 
@@ -20,27 +28,27 @@ class TestFlightCreation:
 
     def test_empty_flight_number(self) -> None:
         now = datetime.now()
-        with pytest.raises(ValueError, match="Flight number cannot be empty"):
+        with pytest.raises(ValidationError, match="Flight number cannot be empty"):
             Flight("", "JFK", "LAX", now, now + timedelta(hours=5), "N12345", 189)
 
     def test_same_origin_destination(self) -> None:
         now = datetime.now()
-        with pytest.raises(ValueError, match="Origin and destination must differ"):
+        with pytest.raises(ValidationError, match="Origin and destination must differ"):
             Flight("AA100", "JFK", "JFK", now, now + timedelta(hours=5), "N12345", 189)
 
     def test_arrival_before_departure(self) -> None:
         now = datetime.now()
-        with pytest.raises(ValueError, match="Arrival must be after departure"):
+        with pytest.raises(ValidationError, match="Arrival must be after departure"):
             Flight("AA100", "JFK", "LAX", now, now - timedelta(hours=1), "N12345", 189)
 
     def test_arrival_equals_departure(self) -> None:
         now = datetime.now()
-        with pytest.raises(ValueError, match="Arrival must be after departure"):
+        with pytest.raises(ValidationError, match="Arrival must be after departure"):
             Flight("AA100", "JFK", "LAX", now, now, "N12345", 189)
 
     def test_invalid_capacity(self) -> None:
         now = datetime.now()
-        with pytest.raises(ValueError, match="Capacity must be positive"):
+        with pytest.raises(InvalidCapacityError, match="Capacity must be positive"):
             Flight("AA100", "JFK", "LAX", now, now + timedelta(hours=5), "N12345", 0)
 
 
@@ -78,12 +86,12 @@ class TestFlightBooking:
 
     def test_book_seat_full(self, flight: Flight) -> None:
         flight.booked_seats = 189
-        with pytest.raises(RuntimeError, match="No available seats"):
+        with pytest.raises(FlightFullError, match="fully booked"):
             flight.book_seat()
 
     def test_book_cancelled(self, flight: Flight) -> None:
         flight.transition_to(FlightStatus.CANCELLED)
-        with pytest.raises(RuntimeError, match="Cannot book a cancelled flight"):
+        with pytest.raises(FlightCancelledError, match="cancelled"):
             flight.book_seat()
 
     def test_cancel_seat(self, flight: Flight) -> None:
@@ -92,7 +100,7 @@ class TestFlightBooking:
         assert flight.booked_seats == 0
 
     def test_cancel_seat_empty(self, flight: Flight) -> None:
-        with pytest.raises(RuntimeError, match="No bookings to cancel"):
+        with pytest.raises(NoSeatsToCancel, match="No bookings to cancel"):
             flight.cancel_seat()
 
     def test_is_full(self, flight: Flight) -> None:
@@ -132,12 +140,12 @@ class TestFlightStatusTransitions:
         assert flight.status == FlightStatus.LANDED
 
     def test_invalid_transition(self, flight: Flight) -> None:
-        with pytest.raises(ValueError, match="Cannot transition"):
+        with pytest.raises(InvalidTransitionError, match="Cannot transition"):
             flight.transition_to(FlightStatus.LANDED)
 
     def test_cancelled_no_transitions(self, flight: Flight) -> None:
         flight.transition_to(FlightStatus.CANCELLED)
-        with pytest.raises(ValueError, match="Cannot transition"):
+        with pytest.raises(InvalidTransitionError, match="Cannot transition"):
             flight.transition_to(FlightStatus.SCHEDULED)
 
     def test_landed_no_transitions(self, flight: Flight) -> None:
@@ -145,7 +153,7 @@ class TestFlightStatusTransitions:
         flight.transition_to(FlightStatus.DEPARTED)
         flight.transition_to(FlightStatus.IN_AIR)
         flight.transition_to(FlightStatus.LANDED)
-        with pytest.raises(ValueError, match="Cannot transition"):
+        with pytest.raises(InvalidTransitionError, match="Cannot transition"):
             flight.transition_to(FlightStatus.SCHEDULED)
 
     def test_delayed_to_boarding(self, flight: Flight) -> None:
@@ -179,7 +187,7 @@ class TestFlightDelay:
         assert flight.status == FlightStatus.DELAYED
 
     def test_negative_delay(self, flight: Flight) -> None:
-        with pytest.raises(ValueError, match="Delay minutes cannot be negative"):
+        with pytest.raises(ValidationError, match="Delay minutes cannot be negative"):
             flight.add_delay(-10)
 
     def test_delay_non_scheduled_no_transition(self, flight: Flight) -> None:

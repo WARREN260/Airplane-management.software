@@ -6,6 +6,14 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
 
+from airport_management.exceptions import (
+    AirplaneUnavailableError,
+    DuplicateError,
+    InvalidCapacityError,
+    InvalidTransitionError,
+    ValidationError,
+)
+
 
 class AirplaneStatus(Enum):
     ACTIVE = "active"
@@ -29,11 +37,11 @@ class Airplane:
 
     def __post_init__(self) -> None:
         if self.capacity <= 0:
-            raise ValueError("Capacity must be positive")
+            raise InvalidCapacityError(self.capacity)
         if self.range_km <= 0:
-            raise ValueError("Range must be positive")
+            raise ValidationError("Range must be positive", field="range_km")
         if not self.registration:
-            raise ValueError("Registration cannot be empty")
+            raise ValidationError("Registration cannot be empty", field="registration")
 
     @property
     def is_available(self) -> bool:
@@ -41,17 +49,23 @@ class Airplane:
 
     def add_flight_hours(self, hours: float) -> None:
         if hours < 0:
-            raise ValueError("Flight hours cannot be negative")
+            raise ValidationError("Flight hours cannot be negative", field="flight_hours")
         self.flight_hours += hours
 
     def add_maintenance_hours(self, hours: float) -> None:
         if hours < 0:
-            raise ValueError("Maintenance hours cannot be negative")
+            raise ValidationError(
+                "Maintenance hours cannot be negative", field="maintenance_hours"
+            )
         self.maintenance_hours += hours
 
     def set_status(self, status: AirplaneStatus) -> None:
         if self.status == AirplaneStatus.RETIRED and status != AirplaneStatus.RETIRED:
-            raise ValueError("Cannot change status of a retired airplane")
+            raise InvalidTransitionError(
+                f"Airplane {self.registration}",
+                self.status.value,
+                status.value,
+            )
         self.status = status
 
     def needs_maintenance(self, threshold_hours: float = 500.0) -> bool:
@@ -60,14 +74,19 @@ class Airplane:
 
     def assign_flight(self, flight_id: str) -> None:
         if not self.is_available:
-            raise RuntimeError(f"Airplane {self.registration} is not available")
+            raise AirplaneUnavailableError(
+                self.registration, reason=f"status is {self.status.value}"
+            )
         if flight_id in self._flight_ids:
-            raise ValueError(f"Flight {flight_id} already assigned")
+            raise DuplicateError("Flight assignment", flight_id)
         self._flight_ids.append(flight_id)
 
     def remove_flight(self, flight_id: str) -> None:
         if flight_id not in self._flight_ids:
-            raise ValueError(f"Flight {flight_id} not assigned to this airplane")
+            raise ValidationError(
+                f"Flight {flight_id} not assigned to airplane {self.registration}",
+                field="flight_id",
+            )
         self._flight_ids.remove(flight_id)
 
     @property

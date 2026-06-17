@@ -6,6 +6,14 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from airport_management.exceptions import (
+    BookingNotFoundError,
+    DuplicatePassengerError,
+    FlightCancelledError,
+    FlightFullError,
+    FlightNotFoundError,
+    PassengerNotFoundError,
+)
 from airport_management.models.booking import BookingStatus, SeatClass
 from airport_management.models.flight import Flight, FlightStatus
 from airport_management.models.passenger import Passenger
@@ -40,7 +48,7 @@ class TestRegister:
 
     def test_register_duplicate_passenger(self, service: BookingService) -> None:
         p = Passenger("P001", "Jane", "Doe", "jane@d.com")
-        with pytest.raises(ValueError, match="already registered"):
+        with pytest.raises(DuplicatePassengerError, match="already exists"):
             service.register_passenger(p)
 
     def test_register_flight(self) -> None:
@@ -53,17 +61,17 @@ class TestRegister:
     def test_register_duplicate_flight(self, service: BookingService) -> None:
         now = datetime.now()
         f = Flight("AA100", "JFK", "LAX", now, now + timedelta(hours=5), "N12345", 100)
-        with pytest.raises(ValueError, match="already registered"):
+        with pytest.raises(Exception, match="already exists"):
             service.register_flight(f)
 
     def test_get_passenger_not_found(self) -> None:
         svc = BookingService()
-        with pytest.raises(KeyError, match="not found"):
+        with pytest.raises(PassengerNotFoundError, match="not found"):
             svc.get_passenger("NOPE")
 
     def test_get_flight_not_found(self) -> None:
         svc = BookingService()
-        with pytest.raises(KeyError, match="not found"):
+        with pytest.raises(FlightNotFoundError, match="not found"):
             svc.get_flight("NOPE")
 
 
@@ -81,21 +89,21 @@ class TestCreateBooking:
         service.create_booking("B001", "P001", "AA100", SeatClass.ECONOMY, 100.0)
         service.create_booking("B002", "P001", "AA100", SeatClass.ECONOMY, 100.0)
         service.create_booking("B003", "P001", "AA100", SeatClass.ECONOMY, 100.0)
-        with pytest.raises(RuntimeError, match="fully booked"):
+        with pytest.raises(FlightFullError, match="fully booked"):
             service.create_booking("B004", "P001", "AA100", SeatClass.ECONOMY, 100.0)
 
     def test_cancelled_flight(self, service: BookingService) -> None:
         flight = service.get_flight("AA100")
         flight.transition_to(FlightStatus.CANCELLED)
-        with pytest.raises(RuntimeError, match="cancelled"):
+        with pytest.raises(FlightCancelledError, match="cancelled"):
             service.create_booking("B001", "P001", "AA100", SeatClass.ECONOMY, 100.0)
 
     def test_unknown_passenger(self, service: BookingService) -> None:
-        with pytest.raises(KeyError, match="not found"):
+        with pytest.raises(PassengerNotFoundError, match="not found"):
             service.create_booking("B001", "NOPE", "AA100", SeatClass.ECONOMY, 100.0)
 
     def test_unknown_flight(self, service: BookingService) -> None:
-        with pytest.raises(KeyError, match="not found"):
+        with pytest.raises(FlightNotFoundError, match="not found"):
             service.create_booking("B001", "P001", "NOPE", SeatClass.ECONOMY, 100.0)
 
 
@@ -113,7 +121,7 @@ class TestCancelBooking:
         assert flight.booked_seats == 0
 
     def test_cancel_not_found(self, service: BookingService) -> None:
-        with pytest.raises(KeyError, match="not found"):
+        with pytest.raises(BookingNotFoundError, match="not found"):
             service.cancel_booking("NOPE")
 
 

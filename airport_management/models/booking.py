@@ -7,6 +7,8 @@ from datetime import datetime
 from enum import Enum
 from typing import Optional
 
+from airport_management.exceptions import BookingInactiveError, StateError, ValidationError
+
 
 class BookingStatus(Enum):
     CONFIRMED = "confirmed"
@@ -45,9 +47,9 @@ class Booking:
 
     def __post_init__(self) -> None:
         if not self.booking_id:
-            raise ValueError("Booking ID cannot be empty")
+            raise ValidationError("Booking ID cannot be empty", field="booking_id")
         if self.base_price < 0:
-            raise ValueError("Base price cannot be negative")
+            raise ValidationError("Base price cannot be negative", field="base_price")
 
     @property
     def total_price(self) -> float:
@@ -60,30 +62,40 @@ class Booking:
 
     def cancel(self) -> float:
         if not self.is_active:
-            raise RuntimeError("Booking is already inactive")
+            raise BookingInactiveError(self.booking_id)
         self.status = BookingStatus.CANCELLED
         return self._calculate_refund()
 
     def check_in(self, seat_number: str) -> None:
         if self.status != BookingStatus.CONFIRMED:
-            raise RuntimeError(f"Cannot check in from status {self.status.value}")
+            raise StateError(
+                f"Cannot check in booking '{self.booking_id}': "
+                f"status is '{self.status.value}', expected 'confirmed'"
+            )
         self.status = BookingStatus.CHECKED_IN
         self.seat_number = seat_number
         self.checked_in_at = datetime.now()
 
     def board(self) -> None:
         if self.status != BookingStatus.CHECKED_IN:
-            raise RuntimeError("Must check in before boarding")
+            raise StateError(
+                f"Cannot board booking '{self.booking_id}': must check in first"
+            )
         self.status = BookingStatus.BOARDED
 
     def complete(self) -> None:
         if self.status != BookingStatus.BOARDED:
-            raise RuntimeError("Must board before completing")
+            raise StateError(
+                f"Cannot complete booking '{self.booking_id}': must board first"
+            )
         self.status = BookingStatus.COMPLETED
 
     def mark_no_show(self) -> None:
         if self.status not in (BookingStatus.CONFIRMED, BookingStatus.CHECKED_IN):
-            raise RuntimeError(f"Cannot mark no-show from status {self.status.value}")
+            raise StateError(
+                f"Cannot mark no-show for booking '{self.booking_id}': "
+                f"status is '{self.status.value}'"
+            )
         self.status = BookingStatus.NO_SHOW
 
     def _calculate_refund(self) -> float:
